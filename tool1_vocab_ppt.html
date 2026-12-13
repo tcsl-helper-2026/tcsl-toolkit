@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>工具 01：生詞簡報製作提示詞生成器</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding: 0; line-height: 1.6; }
+    .topbar { background: #1e3a8a; color: white; padding: 0.9rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    .topbar a { color: #bfdbfe; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .topbar a:hover { color: white; }
+    .container { max-width: 920px; margin: 2rem auto; padding: 0 1.25rem; }
+    .panel { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+    h1 { font-size: 1.55rem; color: #0f172a; margin-top: 0; margin-bottom: 0.4rem; }
+    .subtitle { color: #64748b; font-size: 0.95rem; margin-bottom: 1.25rem; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.35rem; color: #334155; }
+    input, select, textarea { width: 100%; padding: 0.65rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; font-family: inherit; box-sizing: border-box; }
+    textarea { min-height: 110px; resize: vertical; }
+    .btn-group { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+    button { cursor: pointer; border: none; border-radius: 8px; padding: 0.65rem 1.2rem; font-size: 0.95rem; font-weight: 600; transition: 0.2s; }
+    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: #e2e8f0; color: #334155; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-success { background: #0d9488; color: white; }
+    .btn-success:hover { background: #0f766e; }
+    .output-box { background: #0f172a; color: #f8fafc; padding: 1.25rem; border-radius: 10px; white-space: pre-wrap; font-family: "Consolas", "Noto Sans TC", monospace; font-size: 0.9rem; line-height: 1.65; margin-top: 1rem; }
+    .preview-card { background: #f1f5f9; border-left: 4px solid #0d9488; padding: 1rem 1.25rem; border-radius: 8px; margin-top: 1rem; }
+    .tag { display: inline-block; background: #dbeafe; color: #1e40af; padding: 0.15rem 0.55rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600; margin-right: 0.4rem; }
+    @media print { .no-print { display: none !important; } body { background: white; } .panel { border: none; box-shadow: none; } }
+  </style>
+</head>
+<body>
+  <div class="topbar no-print">
+    <span><strong>華語教學 AI 備課系統</strong> ｜ 工具 01 / 08</span>
+    <a href="index.html">← 返回系統首頁</a>
+  </div>
+  <div class="container">
+
+  <div class="panel">
+    <h1>生詞簡報製作提示詞生成器</h1>
+    <p class="subtitle">根據華語教學「音、形、義、用」四維度，生成可直接貼入 Gamma、Canva AI 或 ChatGPT 的簡報結構指令。</p>
+    <div class="row">
+      <div>
+        <label>學習者等級（TBCL / CEFR）</label>
+        <select id="level">
+          <option value="TBCL 第1-2級（基礎 A1-A2）">TBCL 第1-2級（基礎 A1-A2）</option>
+          <option value="TBCL 第3-4級（進階 B1-B2）" selected>TBCL 第3-4級（進階 B1-B2）</option>
+          <option value="TBCL 第5級以上（高階 C1+）">TBCL 第5級以上（高階 C1+）</option>
+        </select>
+      </div>
+      <div>
+        <label>學習者母語背景（用於預判偏誤）</label>
+        <select id="l1">
+          <option value="英語母語者">英語母語者</option>
+          <option value="日語／韓語漢字圈學習者">日語／韓語漢字圈學習者</option>
+          <option value="東南亞華裔／非華裔學習者">東南亞學習者</option>
+          <option value="多元背景混合班">多元背景混合班</option>
+        </select>
+      </div>
+      <div>
+        <label>目標簡報工具</label>
+        <select id="ppt_tool">
+          <option value="Gamma.app（自動排版簡報）">Gamma.app（自動排版簡報）</option>
+          <option value="ChatGPT / Gemini（產出投影片大綱與講稿）">ChatGPT / Gemini（投影片大綱與講稿）</option>
+          <option value="Canva Magic Design">Canva Magic Design</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label>目標生詞列表（請以逗號或換行分隔，可含詞性）</label>
+      <textarea id="vocab">體會 (V), 畢竟 (Adv), 難免 (Adv), 溝通 (V/N), 立場 (N)</textarea>
+    </div>
+    <div class="btn-group">
+      <button class="btn-primary" onclick="genVocabPrompt()">✨ 生成簡報提示詞</button>
+      <button class="btn-secondary" onclick="loadSample()">載入盲測範例生詞</button>
+      <button class="btn-success" onclick="copyText('output')">📋 一鍵複製提示詞</button>
+    </div>
+  </div>
+  <div class="panel">
+    <label>生成的專業教學簡報 Prompt：</label>
+    <div id="output" class="output-box">點擊上方「生成簡報提示詞」即可產出完整指令...</div>
+  </div>
+  <script>
+    function loadSample() {
+      document.getElementById("vocab").value = "環境 (N), 垃圾分類 (N), 減少 (V), 塑膠袋 (N), 環保 (Adj/N)";
+    }
+    function genVocabPrompt() {
+      const level = document.getElementById("level").value;
+      const l1 = document.getElementById("l1").value;
+      const tool = document.getElementById("ppt_tool").value;
+      const vocab = document.getElementById("vocab").value.trim();
+      const prompt = `你現在是一位資深的對外華語教學（TCSL）教材設計師。請為「${level}」的「${l1}」設計一份適用於【${tool}】的課堂生詞教學簡報內容。
+
+【目標生詞清單】
+${vocab}
+
+【每張投影片必須包含的教學結構】
+1. 標題區：繁體中文生詞、漢語拼音（標註變調提醒）、詞性標記。
+2. 視覺與情境導入：提供一個貼近臺灣日常生活的視覺畫面描述（作為配圖依據）與一句「無生詞超綱」的導入問句。
+3. 精準釋義與搭配詞（Collocation）：使用符合 ${level} 程度的簡明中文解釋（必要時附精簡英文對照），並列出 2–3 個高頻常用搭配詞。
+4. 分級例句（2句）：第一句為生活對話情境，第二句為微正式敘述情境，重點詞彙請加粗。
+5. 母語偏誤預警（針對 ${l1}）：指出該詞最容易發生的語法位置錯誤或近義詞混淆，並給出「❌ 常見錯句 vs. ⭕ 正確說法」。
+6. 互動快問快答（CCQs）：設計 1 題檢核理解的概念性問題（Concept Checking Questions）。
+
+請確保所有例句的詞彙難度嚴格控制在 ${level} 以內，版面文字精煉，適合課堂投影展示。`;
+      document.getElementById("output").innerText = prompt;
+    }
+    genVocabPrompt();
+  </script>
+
+  </div>
+  <script>
+    function copyText(id) {
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("已成功複製到剪貼簿！可直接貼入 ChatGPT / Claude / Gemini / Gamma 使用。");
+      });
+    }
+  </script>
+</body>
+</html>

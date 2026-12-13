@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>工具 03：生詞示意表徵圖／影片生成器</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding: 0; line-height: 1.6; }
+    .topbar { background: #1e3a8a; color: white; padding: 0.9rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    .topbar a { color: #bfdbfe; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .topbar a:hover { color: white; }
+    .container { max-width: 920px; margin: 2rem auto; padding: 0 1.25rem; }
+    .panel { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+    h1 { font-size: 1.55rem; color: #0f172a; margin-top: 0; margin-bottom: 0.4rem; }
+    .subtitle { color: #64748b; font-size: 0.95rem; margin-bottom: 1.25rem; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.35rem; color: #334155; }
+    input, select, textarea { width: 100%; padding: 0.65rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; font-family: inherit; box-sizing: border-box; }
+    textarea { min-height: 110px; resize: vertical; }
+    .btn-group { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+    button { cursor: pointer; border: none; border-radius: 8px; padding: 0.65rem 1.2rem; font-size: 0.95rem; font-weight: 600; transition: 0.2s; }
+    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: #e2e8f0; color: #334155; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-success { background: #0d9488; color: white; }
+    .btn-success:hover { background: #0f766e; }
+    .output-box { background: #0f172a; color: #f8fafc; padding: 1.25rem; border-radius: 10px; white-space: pre-wrap; font-family: "Consolas", "Noto Sans TC", monospace; font-size: 0.9rem; line-height: 1.65; margin-top: 1rem; }
+    .preview-card { background: #f1f5f9; border-left: 4px solid #0d9488; padding: 1rem 1.25rem; border-radius: 8px; margin-top: 1rem; }
+    .tag { display: inline-block; background: #dbeafe; color: #1e40af; padding: 0.15rem 0.55rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600; margin-right: 0.4rem; }
+    @media print { .no-print { display: none !important; } body { background: white; } .panel { border: none; box-shadow: none; } }
+  </style>
+</head>
+<body>
+  <div class="topbar no-print">
+    <span><strong>華語教學 AI 備課系統</strong> ｜ 工具 03 / 08</span>
+    <a href="index.html">← 返回系統首頁</a>
+  </div>
+  <div class="container">
+
+  <div class="panel">
+    <h1>生詞示意表徵圖／影片生成器</h1>
+    <p class="subtitle">將抽象或動態華語詞彙轉化為「無文字干擾、文化道地、語義精準」的 AI 繪圖與短影片生成提示詞。</p>
+    <div class="row">
+      <div>
+        <label>目標生詞／語塊</label>
+        <input type="text" id="word" value="討價還價" />
+      </div>
+      <div>
+        <label>媒體生成類型</label>
+        <select id="media_type">
+          <option value="靜態示意圖（Midjourney / DALL-E 3 / Imagen）">靜態示意圖（Midjourney / DALL-E 3）</option>
+          <option value="5秒動態情境短片（Sora / Runway Gen-3 / Kling）">5秒動態情境短片（Sora / Runway）</option>
+          <option value="近義詞對比雙格漫畫（如：拿 vs. 帶）">近義詞對比雙格漫畫</option>
+        </select>
+      </div>
+      <div>
+        <label>視覺畫風設定</label>
+        <select id="style">
+          <option value="溫暖日系教育插畫風，線條清晰，背景簡潔">溫暖教育插畫風（適合初級課堂）</option>
+          <option value="臺灣街景寫實攝影風，自然光線">臺灣生活寫實攝影風（適合中高級）</option>
+          <option value="極簡扁平化向量圖示（Flat Vector）">極簡扁平化圖示</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label>語義核心動作與文化場景補充</label>
+      <textarea id="scene">在臺灣傳統市場水果攤前，顧客手指著芒果比出「八」的手勢詢問便宜一點，老闆笑著搖手並比出「九」的手勢，雙方互動自然親切。</textarea>
+    </div>
+    <div class="btn-group">
+      <button class="btn-primary" onclick="genVisual()">🎨 生成中英雙語繪圖／影片指令</button>
+      <button class="btn-success" onclick="copyText('output')">📋 複製提示詞</button>
+    </div>
+  </div>
+  <div class="panel">
+    <label>生成的 AI 視覺表徵提示詞（含負面排除詞以防亂碼文字）：</label>
+    <div id="output" class="output-box"></div>
+  </div>
+  <script>
+    function genVisual() {
+      const w = document.getElementById("word").value;
+      const m = document.getElementById("media_type").value;
+      const s = document.getElementById("style").value;
+      const sc = document.getElementById("scene").value;
+      document.getElementById("output").innerText = `【教學目標詞彙】：${w}
+【媒體規格】：${m}
+
+【中文分鏡與畫面設計說明（供教師備課檢核）】
+- 核心視覺焦點：透過人物表情、手勢與道具互動，讓學生不看文字也能直覺猜出「${w}」的詞義。
+- 場景設定：${sc}
+- 視覺風格：${s}
+
+【英文 AI 生成提示詞（直接貼入 Midjourney / DALL-E / Runway）】
+Educational language-learning visual illustrating the concept of "${w}": ${sc}. Style: ${s}, clear body language, expressive facial expressions, uncluttered background, Taiwanese cultural context, high clarity, 16:9 aspect ratio --no text, watermark, distorted hands, gibberish Chinese characters, cluttered background
+
+【課堂提問搭配建議】
+1. 展示圖片/影片後問學生：「他們在做什麼？買東西的人覺得價格怎麼樣？」
+2. 引導學生說出目標詞彙「${w}」，並帶入句型：「在夜市買衣服的時候，常常可以跟老闆＿＿。」`;
+    }
+    genVisual();
+  </script>
+
+  </div>
+  <script>
+    function copyText(id) {
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("已成功複製到剪貼簿！可直接貼入 ChatGPT / Claude / Gemini / Gamma 使用。");
+      });
+    }
+  </script>
+</body>
+</html>

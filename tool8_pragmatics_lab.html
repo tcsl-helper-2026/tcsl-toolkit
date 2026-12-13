@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自創工具 C：跨文化情境應對與得體度診斷器</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding: 0; line-height: 1.6; }
+    .topbar { background: #1e3a8a; color: white; padding: 0.9rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    .topbar a { color: #bfdbfe; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .topbar a:hover { color: white; }
+    .container { max-width: 920px; margin: 2rem auto; padding: 0 1.25rem; }
+    .panel { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+    h1 { font-size: 1.55rem; color: #0f172a; margin-top: 0; margin-bottom: 0.4rem; }
+    .subtitle { color: #64748b; font-size: 0.95rem; margin-bottom: 1.25rem; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.35rem; color: #334155; }
+    input, select, textarea { width: 100%; padding: 0.65rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; font-family: inherit; box-sizing: border-box; }
+    textarea { min-height: 110px; resize: vertical; }
+    .btn-group { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+    button { cursor: pointer; border: none; border-radius: 8px; padding: 0.65rem 1.2rem; font-size: 0.95rem; font-weight: 600; transition: 0.2s; }
+    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: #e2e8f0; color: #334155; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-success { background: #0d9488; color: white; }
+    .btn-success:hover { background: #0f766e; }
+    .output-box { background: #0f172a; color: #f8fafc; padding: 1.25rem; border-radius: 10px; white-space: pre-wrap; font-family: "Consolas", "Noto Sans TC", monospace; font-size: 0.9rem; line-height: 1.65; margin-top: 1rem; }
+    .preview-card { background: #f1f5f9; border-left: 4px solid #0d9488; padding: 1rem 1.25rem; border-radius: 8px; margin-top: 1rem; }
+    .tag { display: inline-block; background: #dbeafe; color: #1e40af; padding: 0.15rem 0.55rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600; margin-right: 0.4rem; }
+    @media print { .no-print { display: none !important; } body { background: white; } .panel { border: none; box-shadow: none; } }
+  </style>
+</head>
+<body>
+  <div class="topbar no-print">
+    <span><strong>華語教學 AI 備課系統</strong> ｜ 自創工具 C / 08</span>
+    <a href="index.html">← 返回系統首頁</a>
+  </div>
+  <div class="container">
+
+  <div class="panel">
+    <h1>跨文化情境應對與「得體度」診斷器（解決 L2 語用失誤痛點）</h1>
+    <p class="subtitle">許多 L2 學習者「語法100分，但說話太直接讓華人覺得沒禮貌」。本工具提供高低語境對比與得體表達升級指南。</p>
+    <div class="row">
+      <div>
+        <label>選擇高頻跨文化語用難題情境</label>
+        <select id="prag_case" onchange="renderPrag()">
+          <option value="refuse">情境 1：委婉拒絕老師或上司的額外要求</option>
+          <option value="praise">情境 2：回應臺灣人的誇獎（謙虛 vs. 大方接受）</option>
+          <option value="pay">情境 3：與朋友／長輩吃飯搶著買單的客套話術</option>
+        </select>
+      </div>
+    </div>
+    <div id="prag_box" class="preview-card"></div>
+    <div style="margin-top:1.25rem;">
+      <label>自訂課堂討論情境（一鍵生成角色扮演任務卡 Prompt）：</label>
+      <input type="text" id="custom_prag" value="向房東反映冷氣壞了，希望房東盡快修理但不想破壞關係" />
+      <div class="btn-group">
+        <button class="btn-primary" onclick="genPragPrompt()">✨ 生成語用角色扮演 Prompt</button>
+        <button class="btn-success" onclick="copyText('output')">📋 複製提示詞</button>
+      </div>
+      <div id="output" class="output-box"></div>
+    </div>
+  </div>
+  <script>
+    const pragData = {
+      refuse: {
+        bad: "❌ 語法正確但失禮：「老師，我明天沒空，我不能幫你。」（太過生硬直接）",
+        good: "⭕ 得體高情商說法：「老師，真不好意思！因為明天下午我剛好有另一個報告要交，時間上可能有點趕，不知道後天可不可以呢？」",
+        key: "語用公式：道歉緩衝（真不好意思）＋ 客觀原因（剛好……）＋ 替代方案（不知道……可不可以）"
+      },
+      praise: {
+        bad: "❌ 過度直譯母語：「謝謝，我也覺得我的中文非常好。」（在華語文化中顯得自滿）",
+        good: "⭕ 得體高情商說法：「哪裡哪裡，還有很多要學的地方！謝謝你的鼓勵，我會繼續努力的。」",
+        key: "語用公式：謙遜緩衝（哪裡哪裡／還好啦）＋ 感謝對方（謝謝你的鼓勵）"
+      },
+      pay: {
+        bad: "❌ 缺乏互動禮節：「好，那你付錢吧，再見。」（長輩或朋友請客時直接答應）",
+        good: "⭕ 得體高情商說法：「怎麼好意思讓你破費！這頓我來吧……那好，這次謝謝你，下次一定換我請客！」",
+        key: "語用公式：推辭客套（怎麼好意思）＋ 感謝並約定下一次（下次換我請）"
+      }
+    };
+    function renderPrag() {
+      const p = pragData[document.getElementById("prag_case").value];
+      document.getElementById("prag_box").innerHTML = `
+        <p style="color:#b91c1c; font-weight:600;">${p.bad}</p>
+        <p style="color:#0f766e; font-weight:600;">${p.good}</p>
+        <p style="margin-bottom:0; background:#e0f2fe; padding:0.6rem; border-radius:6px;"><strong>💡 教學核心公式：</strong>${p.key}</p>
+      `;
+    }
+    function genPragPrompt() {
+      const c = document.getElementById("custom_prag").value;
+      document.getElementById("output").innerText = `請擔任華語語用學（Pragmatics）教學專家，針對情境：「${c}」，設計一份中高級華語課堂的【語用得體度訓練單】：
+1. 提供「直譯母語（語法對但不得體）」與「道地得體（高情商緩衝）」兩組對話對比。
+2. 拆解 3 個關鍵的「語氣緩衝詞／委婉句型」。
+3. 設計一組 2 人角色扮演（Role-Play）情境卡，包含交際目標與評量檢核表。`;
+    }
+    renderPrag();
+    genPragPrompt();
+  </script>
+
+  </div>
+  <script>
+    function copyText(id) {
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("已成功複製到剪貼簿！可直接貼入 ChatGPT / Claude / Gemini / Gamma 使用。");
+      });
+    }
+  </script>
+</body>
+</html>

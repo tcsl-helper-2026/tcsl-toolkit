@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>華語教學 AI 備課整合系統 | TCSL AI Toolkit</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #3b82f6;
+      --accent: #0d9488;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
+      color: white;
+      padding: 3rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    header h1 { font-size: 2rem; margin-bottom: 0.5rem; letter-spacing: 0.5px; }
+    header p { max-width: 720px; margin: 0 auto; opacity: 0.92; font-size: 1.05rem; }
+    .badge-bar {
+      display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem;
+    }
+    .badge {
+      background: rgba(255,255,255,0.18);
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      backdrop-filter: blur(4px);
+    }
+    main { max-width: 1120px; margin: 2.5rem auto; padding: 0 1.5rem; }
+    .section-title {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-size: 1.35rem; font-weight: 700; color: var(--primary);
+      margin: 2rem 0 1rem; padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--border);
+    }
+    .section-tag {
+      background: var(--primary); color: white; font-size: 0.78rem;
+      padding: 0.2rem 0.6rem; border-radius: 4px;
+    }
+    .section-tag.adv { background: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      border-color: var(--primary-light);
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.6rem; }
+    .card-num {
+      font-size: 0.78rem; font-weight: 700; color: var(--primary-light);
+      background: #eff6ff; padding: 0.2rem 0.55rem; border-radius: 6px;
+    }
+    .card.adv .card-num { color: var(--accent); background: #f0fdfa; }
+    .tech-pill {
+      font-size: 0.75rem; color: var(--muted); background: #f1f5f9;
+      padding: 0.15rem 0.5rem; border-radius: 4px;
+    }
+    .card h3 { font-size: 1.15rem; margin-bottom: 0.5rem; color: #0f172a; }
+    .card p { font-size: 0.92rem; color: var(--muted); margin-bottom: 1.2rem; }
+    .btn {
+      display: inline-block; text-align: center; text-decoration: none;
+      background: var(--primary); color: white; font-weight: 600;
+      padding: 0.6rem 1rem; border-radius: 8px; font-size: 0.92rem;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: #1d4ed8; }
+    .card.adv .btn { background: var(--accent); }
+    .card.adv .btn:hover { background: #0f766e; }
+    .notice {
+      background: #fffbeb; border-left: 4px solid #f59e0b;
+      padding: 1rem 1.25rem; border-radius: 8px; margin-top: 2.5rem;
+      font-size: 0.9rem; color: #78350f;
+    }
+    footer {
+      text-align: center; padding: 2rem 1rem; color: var(--muted);
+      font-size: 0.85rem; margin-top: 3rem; border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>華語教學 AI 備課整合系統</h1>
+    <p>專為對外華語教師打造的數位備課工作台——整合詞彙語法簡報生成、分級文本檢核、交際任務設計與 L2 學習痛點輔助工具。</p>
+    <div class="badge-bar">
+      <span class="badge">🎯 TBCL 臺灣華語文能力基準對齊</span>
+      <span class="badge">⚡ 零 API Key 即可使用（支援一鍵複製提示詞）</span>
+      <span class="badge">🔒 匿名競賽展示版</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="section-title">
+      <span class="section-tag">基礎必備 5 項</span>
+      <span>課堂核心備課工具</span>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <div class="card-header">
+            <span class="card-num">工具 01</span>
+            <span class="tech-pill">HTML / Prompt</span>
+          </div>
+          <h3>生詞簡報製作提示詞生成器</h3>
+          <p>輸入目標生詞、學習者等級（TBCL / CEFR）與母語背景，自動產出含「詞性、拼音、情境例句、偏誤預警與投影片排版」的結構化 AI 提示詞。</p>
+        </div>
+        <a class="btn" href="tool1_vocab_ppt.html">開啟工具 →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-header">
+            <span class="card-num">工具 02</span>
+            <span class="tech-pill">HTML / Prompt</span>
+          </div>
+          <h3>語法點簡報製作提示詞生成器</h3>
+          <p>依據功能意念法與演繹/歸納教學法，自動生成包含「導入情境、句型公式、對比辨析、機械至交際練習」的完整語法教學簡報指令。</p>
+        </div>
+        <a class="btn" href="tool2_grammar_ppt.html">開啟工具 →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-header">
+            <span class="card-num">工具 03</span>
+            <span class="tech-pill">HTML / Visual</span>
+          </div>
+          <h3>生詞示意表徵圖／影片生成器</h3>
+          <p>針對具象名詞、動作動詞與易混淆近義詞，產生符合跨文化教學原則的 Midjourney / DALL-E 圖像與 Sora / Runway 短影片分鏡提示詞。</p>
+        </div>
+        <a class="btn" href="tool3_visual_gen.html">開啟工具 →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-header">
+            <span class="card-num">工具 04</span>
+            <span class="tech-pill">Python / Streamlit</span>
+          </div>
+          <h3>教材詞彙等級比對資料庫</h3>
+          <p>貼上課文或補充文本，即時進行斷詞、字頻統計與 TBCL 1–7 級難度分布分析，標出超綱詞彙並提供「國教院華語文語料庫」一鍵查詢連結。</p>
+        </div>
+        <!-- 部署至 Streamlit Cloud 後，請將下方 href 替換為您的 Streamlit App 網址 -->
+        <a class="btn" href="tool4_corpus_checker.html">開啟工具（含 Streamlit 程式） →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-header">
+            <span class="card-num">工具 05</span>
+            <span class="tech-pill">HTML / Printable</span>
+          </div>
+          <h3>Information Gap（資訊差）工作單生成器</h3>
+          <p>輸入教學主題與目標句型，自動拆分為 Student A 與 Student B 互補資訊卡，支援直接列印 A4 雙欄學習單或匯出 AI 擴寫指令。</p>
+        </div>
+        <a class="btn" href="tool5_info_gap.html">開啟工具 →</a>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span class="section-tag adv">進階決勝 3 項</span>
+      <span>自主發想：解決 L2 學習者真實痛點</span>
+    </div>
+    <div class="grid">
+      <div class="card adv">
+        <div>
+          <div class="card-header">
+            <span class="card-num">自創工具 A</span>
+            <span class="tech-pill">漢字教學痛點</span>
+          </div>
+          <h3>漢字部件拆解與形近字辨析工坊</h3>
+          <p>解決歐美學習者「見字如畫、無法記憶結構」的痛點！輸入易混淆漢字組（如：買/賣、晴/睛/情），自動生成部件記憶口訣與形聲字家族練習單。</p>
+        </div>
+        <a class="btn" href="tool6_hanzi_workshop.html">開啟工具 →</a>
+      </div>
+
+      <div class="card adv">
+        <div>
+          <div class="card-header">
+            <span class="card-num">自創工具 B</span>
+            <span class="tech-pill">語音聲調痛點</span>
+          </div>
+          <h3>聲調連讀變調與繞口令訓練器</h3>
+          <p>針對 L2 學習者「三聲變調、一/不變調、輕聲節奏」盲點，輸入課文句子即自動標註實際發音調值（如 3+3 → 2+3），並生成客製化聲調最小對立組。</p>
+        </div>
+        <a class="btn" href="tool7_tone_trainer.html">開啟工具 →</a>
+      </div>
+
+      <div class="card adv">
+        <div>
+          <div class="card-header">
+            <span class="card-num">自創工具 C</span>
+            <span class="tech-pill">語用文化痛點</span>
+          </div>
+          <h3>跨文化情境應對與「得體度」診斷器</h3>
+          <p>解決學習者「語法全對但聽起來很沒禮貌」的語用失誤（如：拒絕老師、請客買單、委婉抱怨），自動生成高/低語境對比對話與角色扮演任務卡。</p>
+        </div>
+        <a class="btn" href="tool8_pragmatics_lab.html">開啟工具 →</a>
+      </div>
+    </div>
+
+    <div class="notice">
+      <strong>💡 盲測評審與使用說明：</strong>本系統所有工具皆內建「範例文本一鍵載入」與「結構化提示詞即時生成／可列印工作單」功能，無需輸入個人 API Key 即可完整操作實測。
+    </div>
+  </main>
+
+  <footer>
+    華語教學數位備課整合平台 ｜ 支援 GitHub Pages + Streamlit Cloud 雙架構部署
+  </footer>
+</body>
+</html>

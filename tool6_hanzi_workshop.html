@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自創工具 A：漢字部件拆解與形近字辨析工坊</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding: 0; line-height: 1.6; }
+    .topbar { background: #1e3a8a; color: white; padding: 0.9rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    .topbar a { color: #bfdbfe; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .topbar a:hover { color: white; }
+    .container { max-width: 920px; margin: 2rem auto; padding: 0 1.25rem; }
+    .panel { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+    h1 { font-size: 1.55rem; color: #0f172a; margin-top: 0; margin-bottom: 0.4rem; }
+    .subtitle { color: #64748b; font-size: 0.95rem; margin-bottom: 1.25rem; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.35rem; color: #334155; }
+    input, select, textarea { width: 100%; padding: 0.65rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; font-family: inherit; box-sizing: border-box; }
+    textarea { min-height: 110px; resize: vertical; }
+    .btn-group { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+    button { cursor: pointer; border: none; border-radius: 8px; padding: 0.65rem 1.2rem; font-size: 0.95rem; font-weight: 600; transition: 0.2s; }
+    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: #e2e8f0; color: #334155; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-success { background: #0d9488; color: white; }
+    .btn-success:hover { background: #0f766e; }
+    .output-box { background: #0f172a; color: #f8fafc; padding: 1.25rem; border-radius: 10px; white-space: pre-wrap; font-family: "Consolas", "Noto Sans TC", monospace; font-size: 0.9rem; line-height: 1.65; margin-top: 1rem; }
+    .preview-card { background: #f1f5f9; border-left: 4px solid #0d9488; padding: 1rem 1.25rem; border-radius: 8px; margin-top: 1rem; }
+    .tag { display: inline-block; background: #dbeafe; color: #1e40af; padding: 0.15rem 0.55rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600; margin-right: 0.4rem; }
+    @media print { .no-print { display: none !important; } body { background: white; } .panel { border: none; box-shadow: none; } }
+  </style>
+</head>
+<body>
+  <div class="topbar no-print">
+    <span><strong>華語教學 AI 備課系統</strong> ｜ 自創工具 A / 08</span>
+    <a href="index.html">← 返回系統首頁</a>
+  </div>
+  <div class="container">
+
+  <div class="panel">
+    <h1>漢字部件拆解與形近字辨析工坊（解決 L2 漢字記憶痛點）</h1>
+    <p class="subtitle">針對非漢字圈學習者「把漢字當成複雜圖畫死背」的痛點，提供部件結構解析、形聲字理據與形近字辨析練習。</p>
+    <div class="row">
+      <div>
+        <label>選擇高頻易混淆形近字組</label>
+        <select id="hanzi_group" onchange="renderHanzi()">
+          <option value="qing">「青」字族：晴 / 睛 / 情 / 請 / 清</option>
+          <option value="mai">「買 / 賣 / 讀 / 續」形近辨析</option>
+          <option value="bao">「包」字族：抱 / 飽 / 跑 / 泡 / 袍</option>
+        </select>
+      </div>
+    </div>
+    <div id="hanzi_card" class="preview-card"></div>
+    <div style="margin-top:1.25rem;">
+      <label>或輸入任意想教的易混淆漢字組，生成 AI 部件記憶故事 Prompt：</label>
+      <input type="text" id="custom_hanzi" value="己 / 已 / 巳、未 / 末" />
+      <div class="btn-group">
+        <button class="btn-primary" onclick="genHanziPrompt()">✨ 生成漢字部件教學 Prompt</button>
+        <button class="btn-success" onclick="copyText('output')">📋 複製提示詞</button>
+      </div>
+      <div id="output" class="output-box"></div>
+    </div>
+  </div>
+  <script>
+    const hanziData = {
+      qing: {
+        title: "「青 (qīng)」聲旁家族——聲韻母高度一致，靠「形旁（部首）」辨義！",
+        items: [
+          ["晴 (qíng)", "日（太陽）＋ 青", "有太陽就是「晴天」"],
+          ["睛 (jīng)", "目（眼睛）＋ 青", "眼睛的「眼睛」"],
+          ["情 (qíng)", "忄（心）＋ 青", "心裡的感受是「心情、愛情」"],
+          ["請 (qǐng)", "言（說話）＋ 青", "禮貌開口說話是「請問、請坐」"],
+          ["清 (qīng)", "氵（水）＋ 青", "水很乾淨是「清楚、清水」"]
+        ],
+        quiz: "隨堂填空：今天天氣很（　），我的心（　）也很好！（答案：晴、情）"
+      },
+      mai: {
+        title: "「買 vs. 賣」與「讀 vs. 續」——從生活邏輯區分多一筆少一筆",
+        items: [
+          ["買 (mǎi)", "罒（網/容器）＋ 貝（錢）", "拿錢把東西裝進袋子裡＝「買東西」"],
+          ["賣 (mài)", "士（出）＋ 買", "把買來的東西拿「出」去＝「賣東西」"],
+          ["讀 (dú)", "言 ＋ 賣（聲旁）", "用嘴巴把文字念出來＝「讀書」"],
+          ["續 (xù)", "糹（絲線）＋ 賣（聲旁）", "把斷掉的絲線接起來＝「繼續」"]
+        ],
+        quiz: "記憶口訣：頭上多一個「士（出）」就是把東西拿出去「賣」！"
+      },
+      bao: {
+        title: "「包 (bāo)」聲旁家族——動作與身體部位大集合",
+        items: [
+          ["抱 (bào)", "扌（手）＋ 包", "用手環住＝「擁抱、抱歉」"],
+          ["飽 (bǎo)", "飠（食物）＋ 包", "食物裝滿肚子＝「吃飽了」"],
+          ["跑 (pǎo)", "足（腳）＋ 包", "用腳快速移動＝「跑步」"],
+          ["泡 (pào)", "氵（水）＋ 包", "放在水裡＝「泡茶、泡溫泉」"]
+        ],
+        quiz: "隨堂填空：我剛吃（　），現在不能去（　）步！（答案：飽、跑）"
+      }
+    };
+    function renderHanzi() {
+      const d = hanziData[document.getElementById("hanzi_group").value];
+      document.getElementById("hanzi_card").innerHTML = `
+        <h3 style="margin-top:0; color:#0f766e;">${d.title}</h3>
+        <ul>` + d.items.map(i => `<li><strong>${i[0]}</strong>：【${i[1]}】→ ${i[2]}</li>`).join("") + `</ul>
+        <p style="margin-bottom:0; font-weight:600; color:#1e3a8a;">🎯 ${d.quiz}</p>
+      `;
+    }
+    function genHanziPrompt() {
+      const c = document.getElementById("custom_hanzi").value;
+      document.getElementById("output").innerText = `請擔任專精「漢字認知心理學」的華語教師，為初學漢字的歐美學習者設計【${c}】的辨析教學卡片：
+1. 結構與筆畫差異（用生活物品比喻差異處，避免死背筆畫數）。
+2. 字源演變一句話說明（符合現代教學，不講過度艱深的甲骨文考據）。
+3. 記憶口訣（朗朗上口、有畫面感）。
+4. 設計 3 題「選字填空」小測驗並附解答。`;
+    }
+    renderHanzi();
+    genHanziPrompt();
+  </script>
+
+  </div>
+  <script>
+    function copyText(id) {
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("已成功複製到剪貼簿！可直接貼入 ChatGPT / Claude / Gemini / Gamma 使用。");
+      });
+    }
+  </script>
+</body>
+</html>

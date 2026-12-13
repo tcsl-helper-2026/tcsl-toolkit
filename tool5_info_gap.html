@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>工具 05：Information Gap 資訊差工作單生成器</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding: 0; line-height: 1.6; }
+    .topbar { background: #1e3a8a; color: white; padding: 0.9rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    .topbar a { color: #bfdbfe; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .topbar a:hover { color: white; }
+    .container { max-width: 920px; margin: 2rem auto; padding: 0 1.25rem; }
+    .panel { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+    h1 { font-size: 1.55rem; color: #0f172a; margin-top: 0; margin-bottom: 0.4rem; }
+    .subtitle { color: #64748b; font-size: 0.95rem; margin-bottom: 1.25rem; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.35rem; color: #334155; }
+    input, select, textarea { width: 100%; padding: 0.65rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; font-family: inherit; box-sizing: border-box; }
+    textarea { min-height: 110px; resize: vertical; }
+    .btn-group { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+    button { cursor: pointer; border: none; border-radius: 8px; padding: 0.65rem 1.2rem; font-size: 0.95rem; font-weight: 600; transition: 0.2s; }
+    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: #e2e8f0; color: #334155; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-success { background: #0d9488; color: white; }
+    .btn-success:hover { background: #0f766e; }
+    .output-box { background: #0f172a; color: #f8fafc; padding: 1.25rem; border-radius: 10px; white-space: pre-wrap; font-family: "Consolas", "Noto Sans TC", monospace; font-size: 0.9rem; line-height: 1.65; margin-top: 1rem; }
+    .preview-card { background: #f1f5f9; border-left: 4px solid #0d9488; padding: 1rem 1.25rem; border-radius: 8px; margin-top: 1rem; }
+    .tag { display: inline-block; background: #dbeafe; color: #1e40af; padding: 0.15rem 0.55rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600; margin-right: 0.4rem; }
+    @media print { .no-print { display: none !important; } body { background: white; } .panel { border: none; box-shadow: none; } }
+  </style>
+</head>
+<body>
+  <div class="topbar no-print">
+    <span><strong>華語教學 AI 備課系統</strong> ｜ 工具 05 / 08</span>
+    <a href="index.html">← 返回系統首頁</a>
+  </div>
+  <div class="container">
+
+  <div class="panel no-print">
+    <h1>Information Gap（資訊差）工作單生成器</h1>
+    <p class="subtitle">自動拆分為 Student A 與 Student B 互補表格，支援一鍵列印 A4 課堂學習單或生成客製化主題指令。</p>
+    <div class="row">
+      <div>
+        <label>選擇內建交際任務模板（或自訂）</label>
+        <select id="preset" onchange="renderWorksheet()">
+          <option value="rent">主題一：台北租屋看房（目標語法：離……很近、包含、比……便宜）</option>
+          <option value="trip">主題二：週末高鐵旅遊規劃（目標語法：幾點出發、來得及、順便）</option>
+          <option value="menu">主題三：餐廳點餐與飲食禁忌（目標語法：不吃……、推薦、辣一點）</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn-primary" onclick="renderWorksheet()">🔄 更新 A/B 學習單</button>
+      <button class="btn-success" onclick="window.print()">🖨️ 直接列印／存成 PDF 學習單</button>
+    </div>
+  </div>
+
+  <div class="panel" id="worksheet_area"></div>
+
+  <script>
+    const templates = {
+      rent: {
+        title: "任務主題：幫朋友找理想的台北租屋處",
+        grammar: "目標句型：A 離捷運站比 B 近／房租包含水電嗎？／除了……以外，還有……",
+        a: [
+          ["公寓名稱", "陽光小套房", "捷運雅房"],
+          ["每月房租", "15,000 元", "（請詢問同學 B）"],
+          ["離捷運站距離", "（請詢問同學 B）", "走路 3 分鐘"],
+          ["包含費用", "包水費、網路費", "（請詢問同學 B）"],
+          ["房間設備", "（請詢問同學 B）", "有陽台、洗衣機、無電梯"]
+        ],
+        b: [
+          ["公寓名稱", "陽光小套房", "捷運雅房"],
+          ["每月房租", "（請詢問同學 A）", "11,500 元"],
+          ["離捷運站距離", "走路 8 分鐘", "（請詢問同學 A）"],
+          ["包含費用", "（請詢問同學 A）", "水電費另計"],
+          ["房間設備", "有電梯、雙人床、無陽台", "（請詢問同學 A）"]
+        ]
+      },
+      trip: {
+        title: "任務主題：週末台南美食一日遊行程核對",
+        grammar: "目標句型：我們幾點從……出發？／如果……的話，來得及嗎？",
+        a: [
+          ["交通方式", "高鐵 08:15 班次", "（請詢問同學 B）"],
+          ["上午行程", "（請詢問同學 B）", "安平古堡參觀"],
+          ["午餐地點", "牛肉湯老店（排隊約30分）", "（請詢問同學 B）"],
+          ["下午備案", "（請詢問同學 B）", "美術館吹冷氣看展覽"]
+        ],
+        b: [
+          ["交通方式", "（請詢問同學 A）", "10:05 抵達台南站"],
+          ["上午行程", "奇美博物館拍照", "（請詢問同學 A）"],
+          ["午餐地點", "（請詢問同學 A）", "每人預算約 250 元"],
+          ["下午備案", "神農街喝咖啡買伴手禮", "（請詢問同學 A）"]
+        ]
+      },
+      menu: {
+        title: "任務主題：小組聚餐訂位與點菜協調",
+        grammar: "目標句型：因為……不吃……，所以我們點……吧！",
+        a: [
+          ["同學飲食限制", "大衛：不吃牛肉、喜歡吃辣", "（請詢問同學 B）"],
+          ["招牌菜 A（宮保雞丁）", "微辣，280 元", "（請詢問同學 B）"],
+          ["招牌菜 B（紅燒牛肉麵）", "（請詢問同學 B）", "不辣，220 元"],
+          ["餐廳優惠", "四人同行送一壺烏梅汁", "（請詢問同學 B）"]
+        ],
+        b: [
+          ["同學飲食限制", "（請詢問同學 A）", "美玲：吃素、對花生過敏"],
+          ["招牌菜 A（宮保雞丁）", "（請詢問同學 A）", "含有花生粒！"],
+          ["招牌菜 B（紅燒牛肉麵）", "湯頭濃郁，含牛肉", "（請詢問同學 A）"],
+          ["餐廳優惠", "（請詢問同學 A）", "下午兩點前結帳打九折"]
+        ]
+      }
+    };
+    function buildTable(rows) {
+      return `<table border="1" cellspacing="0" cellpadding="8" style="width:100%; border-collapse:collapse; border-color:#cbd5e1; margin-top:0.5rem; font-size:0.92rem;">` +
+        rows.map((r, i) => `<tr style="background:${i===0?'#eff6ff':'#ffffff'}; font-weight:${i===0?'700':'400'};"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("") +
+        `</table>`;
+    }
+    function renderWorksheet() {
+      const key = document.getElementById("preset").value;
+      const t = templates[key];
+      document.getElementById("worksheet_area").innerHTML = `
+        <h2 style="margin-top:0; color:#1e3a8a;">${t.title}</h2>
+        <p style="color:#0f766e; font-weight:600;">${t.grammar}</p>
+        <p style="font-size:0.88rem; color:#475569;">操作規則：請勿偷看對方的表格！輪流使用中文提問，把空白處的資訊完整記錄下來，最後兩人共同討論出最佳決定。</p>
+        <div style="display:grid; grid-template-columns:1fr; gap:1.5rem; margin-top:1rem;">
+          <div style="border:2px dashed #3b82f6; padding:1rem; border-radius:10px;">
+            <strong style="color:#1d4ed8;">✂️ Student A 學習單（請沿虛線剪下）</strong>
+            ${buildTable(t.a)}
+          </div>
+          <div style="border:2px dashed #0d9488; padding:1rem; border-radius:10px;">
+            <strong style="color:#0f766e;">✂️ Student B 學習單（請沿虛線剪下）</strong>
+            ${buildTable(t.b)}
+          </div>
+        </div>
+      `;
+    }
+    renderWorksheet();
+  </script>
+
+  </div>
+  <script>
+    function copyText(id) {
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("已成功複製到剪貼簿！可直接貼入 ChatGPT / Claude / Gemini / Gamma 使用。");
+      });
+    }
+  </script>
+</body>
+</html>

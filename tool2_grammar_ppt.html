@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>工具 02：語法點簡報製作提示詞生成器</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding: 0; line-height: 1.6; }
+    .topbar { background: #1e3a8a; color: white; padding: 0.9rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    .topbar a { color: #bfdbfe; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .topbar a:hover { color: white; }
+    .container { max-width: 920px; margin: 2rem auto; padding: 0 1.25rem; }
+    .panel { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+    h1 { font-size: 1.55rem; color: #0f172a; margin-top: 0; margin-bottom: 0.4rem; }
+    .subtitle { color: #64748b; font-size: 0.95rem; margin-bottom: 1.25rem; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.35rem; color: #334155; }
+    input, select, textarea { width: 100%; padding: 0.65rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; font-family: inherit; box-sizing: border-box; }
+    textarea { min-height: 110px; resize: vertical; }
+    .btn-group { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+    button { cursor: pointer; border: none; border-radius: 8px; padding: 0.65rem 1.2rem; font-size: 0.95rem; font-weight: 600; transition: 0.2s; }
+    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: #e2e8f0; color: #334155; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-success { background: #0d9488; color: white; }
+    .btn-success:hover { background: #0f766e; }
+    .output-box { background: #0f172a; color: #f8fafc; padding: 1.25rem; border-radius: 10px; white-space: pre-wrap; font-family: "Consolas", "Noto Sans TC", monospace; font-size: 0.9rem; line-height: 1.65; margin-top: 1rem; }
+    .preview-card { background: #f1f5f9; border-left: 4px solid #0d9488; padding: 1rem 1.25rem; border-radius: 8px; margin-top: 1rem; }
+    .tag { display: inline-block; background: #dbeafe; color: #1e40af; padding: 0.15rem 0.55rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600; margin-right: 0.4rem; }
+    @media print { .no-print { display: none !important; } body { background: white; } .panel { border: none; box-shadow: none; } }
+  </style>
+</head>
+<body>
+  <div class="topbar no-print">
+    <span><strong>華語教學 AI 備課系統</strong> ｜ 工具 02 / 08</span>
+    <a href="index.html">← 返回系統首頁</a>
+  </div>
+  <div class="container">
+
+  <div class="panel">
+    <h1>語法點簡報製作提示詞生成器</h1>
+    <p class="subtitle">依循「情境導入 → 形式歸納 → 語意語用辨析 → 階梯式練習（機械→意義→交際）」生成語法教學簡報指令。</p>
+    <div class="row">
+      <div>
+        <label>目標語法點／句型公式</label>
+        <input type="text" id="grammar" value="連……都／也……（表強調極端例子）" />
+      </div>
+      <div>
+        <label>教學法取向</label>
+        <select id="approach">
+          <option value="歸納法（Inductive：先給多組情境例句，引導學生發現規則）">歸納法（情境例句引導發現規則）</option>
+          <option value="演繹法（Deductive：先呈現句型公式，再進行對比操練）">演繹法（句型公式直接導入操練）</option>
+        </select>
+      </div>
+      <div>
+        <label>學習者程度</label>
+        <select id="level">
+          <option value="初級（A2）">初級（A2）</option>
+          <option value="中級（B1）" selected>中級（B1）</option>
+          <option value="中高級（B2）">中高級（B2）</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label>教學情境與補充說明</label>
+      <textarea id="context">情境主題：忙碌的期末考週／物價上漲。需要特別區分肯定句用「都/也」，否定句用「都/也＋不/沒」的結構限制。</textarea>
+    </div>
+    <div class="btn-group">
+      <button class="btn-primary" onclick="genGrammarPrompt()">✨ 生成語法簡報 Prompt</button>
+      <button class="btn-success" onclick="copyText('output')">📋 一鍵複製提示詞</button>
+    </div>
+  </div>
+  <div class="panel">
+    <label>生成的語法簡報製作 Prompt：</label>
+    <div id="output" class="output-box"></div>
+  </div>
+  <script>
+    function genGrammarPrompt() {
+      const g = document.getElementById("grammar").value;
+      const app = document.getElementById("approach").value;
+      const lvl = document.getElementById("level").value;
+      const ctx = document.getElementById("context").value;
+      document.getElementById("output").innerText = `請擔任專業對外華語教師，為【${lvl}】學生製作一份關於語法點「${g}」的教學簡報大綱與投影片逐頁內容，採用【${app}】。
+
+【設定情境與教學重點】
+${ctx}
+
+【投影片架構要求（共 7 頁）】
+- Slide 1（情境導入 Lead-in）：設計一個高共鳴的生活故事或對話，自然帶出 2 句目標語法，並附 1 個引導提問。
+- Slide 2（結構公式拆解）：用視覺化色塊標示「主語 + 連 + [極端成分：名詞/動詞/時間/數量] + 都/也 + 謂語」，並列出否定形式。
+- Slide 3（語用功能說明）：說明說話者的主觀態度（驚訝、誇張、強調），並與一般陳述句做語氣對比。
+- Slide 4（常見偏誤診療室）：列出 3 個學習者常犯錯誤（如漏掉「都/也」、成分順序錯誤）並附上修正解析。
+- Slide 5（機械性練習 Mechanical Drill）：設計 4 題句型替換或重組題。
+- Slide 6（意義性練習 Meaningful Practice）：設計 3 題半開放式看圖／情境造句題。
+- Slide 7（交際性任務 Communicative Task）：設計一個兩人小組討論或調查任務，讓學生在真實溝通中自然產出「${g}」。`;
+    }
+    genGrammarPrompt();
+  </script>
+
+  </div>
+  <script>
+    function copyText(id) {
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("已成功複製到剪貼簿！可直接貼入 ChatGPT / Claude / Gemini / Gamma 使用。");
+      });
+    }
+  </script>
+</body>
+</html>
